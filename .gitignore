@@ -46,9 +46,8 @@ Build/
 *.ncb
 *.sdf
 *.opensdf
-*.vcxproj.user
-*.csproj.user
 
+`
 ## Packages
 *.nupkg
 *.snupkg
