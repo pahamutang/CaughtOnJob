@@ -1,0 +1,422 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+ViewData["Title"] = "Login";
+}
+
+<style>
+    .auth-page {
+        min-height: calc(100vh - 145px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #0f1924 0%, #1a2332 50%, #0f1924 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-page::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+        animation: pulse 4s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .auth-container {
+        max-width: 420px;
+        width: 100%;
+        padding: 2rem;
+        background: linear-gradient(135deg, #1a2332 0%, #2d3748 100%);
+        border-radius: 1.25rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(59, 130, 246, 0.1);
+        position: relative;
+        z-index: 1;
+        backdrop-filter: blur(10px);
+    }
+
+    .auth-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%);
+        border-radius: 1.25rem 1.25rem 0 0;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 1.75rem;
+    }
+
+    .auth-icon {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .auth-icon i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .auth-container h2 {
+        color: #e1e8ed;
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 0.35rem;
+    }
+
+    .auth-subtitle {
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #cbd5e0;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 1rem;
+        transition: color 0.3s ease;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: color 0.3s ease;
+        z-index: 10;
+        background: none;
+        border: none;
+        padding: 0.5rem;
+    }
+
+    .password-toggle:hover {
+        color: #3b82f6;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 0.875rem 3rem 0.875rem 2.75rem;
+        border-radius: 0.65rem;
+        border: 1.5px solid rgba(59, 130, 246, 0.2);
+        background: rgba(15, 25, 36, 0.8);
+        color: white;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(15, 25, 36, 1);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-group input:focus + .input-icon {
+        color: #3b82f6;
+    }
+
+    .form-group input::placeholder {
+        color: #64748b;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 0.875rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        border: none;
+        border-radius: 0.65rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-login:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+        color: #64748b;
+        font-size: 0.85rem;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.2) 50%, transparent 100%);
+    }
+
+    .divider span {
+        padding: 0 0.75rem;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(59, 130, 246, 0.1);
+    }
+
+    .auth-footer p {
+        color: #94a3b8;
+        margin-bottom: 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .auth-footer a {
+        color: #60a5fa;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .auth-footer a:hover {
+        color: #3b82f6;
+        text-decoration: underline;
+    }
+
+    .error-message {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.1) 100%);
+        color: #fca5a5;
+        padding: 0.75rem 1rem;
+        border-radius: 0.65rem;
+        margin-bottom: 1.25rem;
+        border-left: 3px solid #ef4444;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .error-message i {
+        font-size: 1rem;
+    }
+
+    .welcome-back {
+        text-align: center;
+        padding: 1.5rem;
+    }
+
+    .welcome-back i {
+        font-size: 3rem;
+        color: #10b981;
+        margin-bottom: 0.75rem;
+    }
+
+    .welcome-back h3 {
+        color: #e1e8ed;
+        font-size: 1.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .welcome-back p {
+        color: #94a3b8;
+        margin-bottom: 1.25rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-dashboard {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.75rem;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 0.65rem;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        font-size: 0.95rem;
+    }
+
+    .btn-dashboard:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    @@media (max-width: 600px) {
+        .auth-container {
+            padding: 1.5rem;
+        }
+
+        .auth-container h2 {
+            font-size: 1.5rem;
+        }
+
+        .auth-icon {
+            width: 50px;
+            height: 50px;
+        }
+
+        .auth-icon i {
+            font-size: 1.35rem;
+        }
+    }
+</style>
+
+<div class="auth-page">
+    <div class="auth-container">
+        @if (Context.Session.GetInt32("UserId") != null)
+        {
+        <div class="welcome-back">
+            <i class="fas fa-check-circle"></i>
+            <h3>Welcome Back!</h3>
+            <p>You're already logged in</p>
+            <a href="/Dashboard" class="btn-dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                Go to Dashboard
+            </a>
+        </div>
+        }
+        else
+        {
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h2>Welcome Back</h2>
+            <p class="auth-subtitle">Login to continue</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+        <div class="error-message">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>@ViewBag.Error</span>
+        </div>
+        }
+
+        <form method="post" asp-action="Login" autocomplete="on">
+            <div class="form-group">
+                <label for="Email">Email Address</label>
+                <div class="input-wrapper">
+                    <input
+                        type="email"
+                        id="Email"
+                        name="Email"
+                        placeholder="Enter your email"
+                        autocomplete="username email"
+                        required />
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="Password">Password</label>
+                <div class="input-wrapper">
+                    <input
+                        type="password"
+                        id="Password"
+                        name="Password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required />
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <div class="auth-footer">
+            <p>Don't have an account?</p>
+            <a href="/Account/Register">
+                <i class="fas fa-user-plus"></i> Create account
+            </a>
+        </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleButton = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('Password');
+
+        if (toggleButton && passwordInput) {
+            toggleButton.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            });
+        }
+    });
+</script>

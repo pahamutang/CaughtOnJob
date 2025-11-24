@@ -1,0 +1,179 @@
+﻿@model CaughtOnJob.Models.Job
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<style>
+    .job-detail {
+        max-width: 900px;
+        margin: 2rem auto;
+        background: #1a2332;
+        padding: 2rem;
+        border-radius: 1rem;
+    }
+
+    .job-header {
+        border-bottom: 1px solid #2d3748;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+        .job-header h1 {
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+
+    .job-meta {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin: 1rem 0;
+    }
+
+    .job-tag {
+        color: #cbd5e0;
+    }
+
+    .job-section {
+        margin-bottom: 2rem;
+    }
+
+        .job-section h3 {
+            color: #cbd5e0;
+            margin-bottom: 1rem;
+        }
+
+        .job-section p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+    .apply-section {
+        background: #0f1924;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        text-align: center;
+        margin-top: 2rem;
+    }
+
+        .apply-section h3 {
+            color: #cbd5e0;
+            margin-bottom: 1.5rem;
+        }
+
+        .apply-section p {
+            color: #10b981;
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+    .btn-primary {
+        display: inline-block;
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 0.5rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+    .btn-secondary {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: #2d3748;
+        color: #cbd5e0;
+        text-decoration: none;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: background 0.2s;
+        margin-top: 1rem;
+    }
+
+        .btn-secondary:hover {
+            background: #374151;
+        }
+
+    @@media (max-width: 768px) {
+        .job-detail {
+            margin: 1rem;
+            padding: 1.5rem;
+        }
+
+        .job-meta {
+            gap: 1rem;
+        }
+
+        .apply-section {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="job-detail">
+        <div class="job-header">
+            <h1>@Model.Title</h1>
+            <p style="color: #94a3b8; font-size: 1.125rem;">@ViewBag.CompanyName</p>
+
+            <div class="job-meta">
+                <span class="job-tag">📍 @Model.Location</span>
+                <span class="job-tag">💼 @(Model.JobType ?? "Full-time")</span>
+                <span class="job-tag">📁 @(Model.Category ?? "General")</span>
+                <span class="job-tag" style="color: #10b981;">💰 @(Model.SalaryRange ?? "Competitive")</span>
+            </div>
+        </div>
+
+        <div class="job-section">
+            <h3>Job Description</h3>
+            <p>@Model.Description</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Requirements))
+        {
+            <div class="job-section">
+                <h3>Requirements</h3>
+                <p>@Model.Requirements</p>
+            </div>
+        }
+
+        <div class="job-section">
+            <p style="color: #64748b; font-size: 0.875rem;">
+                Posted: @Model.PostedDate.ToString("MMM dd, yyyy") |
+                Views: @Model.ViewCount
+                @if (Model.Deadline.HasValue)
+                {
+                    <span> | Deadline: @Model.Deadline.Value.ToString("MMM dd, yyyy")</span>
+                }
+            </p>
+        </div>
+
+        <div class="apply-section">
+            @if (ViewBag.HasApplied == true)
+            {
+                <p>
+                    <span style="font-size: 1.5rem;">✓</span>
+                    <span>You have already applied for this job</span>
+                </p>
+                <a href="/Jobs/MyApplications" class="btn-primary">View My Applications</a>
+            }
+            else
+            {
+                <h3>Ready to Apply?</h3>
+                <a href="/Jobs/Apply/@Model.JobId" class="btn-primary">Apply Now</a>
+            }
+            <br />
+            <a href="/Jobs" class="btn-secondary">← Back to Jobs</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,624 @@
+@{
+ViewData["Title"] = "Admin Dashboard";
+}
+
+<style>
+    .admin-dashboard {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #1a2332 0%, #0f1924 100%);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .stat-icon.blue {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+    }
+
+    .stat-icon.green {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+    }
+
+    .stat-icon.orange {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+    }
+
+    .stat-icon.purple {
+        background: rgba(139, 92, 246, 0.2);
+        color: #a78bfa;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #e1e8ed;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    .tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #2d3748;
+    }
+
+    .tab {
+        padding: 1rem 2rem;
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+
+    .tab.active {
+        color: #60a5fa;
+        border-bottom-color: #3b82f6;
+    }
+
+    .tab:hover {
+        color: #cbd5e0;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .data-table {
+        width: 100%;
+        background: #1a2332;
+        border-radius: 1rem;
+        overflow: hidden;
+        border: 1px solid #2d3748;
+    }
+
+    .data-table thead {
+        background: #0f1924;
+    }
+
+    .data-table th {
+        padding: 1rem;
+        text-align: left;
+        color: #60a5fa;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .data-table td {
+        padding: 1rem;
+        border-top: 1px solid #2d3748;
+        color: #cbd5e0;
+    }
+
+    .data-table tbody tr:hover {
+        background: rgba(59, 130, 246, 0.05);
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-active {
+        background: rgba(16, 185, 129, 0.1);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-inactive {
+        background: rgba(239, 68, 68, 0.1);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge-pending {
+        background: rgba(245, 158, 11, 0.1);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-sm:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-sm.loading {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        transform: translateY(-2px);
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        transform: translateY(-2px);
+    }
+
+    .btn-info {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+    }
+
+    .btn-info:hover:not(:disabled) {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+</style>
+
+<div class="admin-dashboard">
+    <div class="page-header">
+        <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+        <p>Manage all system users, companies, and job postings</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">@ViewBag.TotalJobSeekers</div>
+            <div class="stat-label">Total Job Seekers</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fas fa-building"></i>
+            </div>
+            <div class="stat-value">@ViewBag.TotalCompanies</div>
+            <div class="stat-label">Total Companies</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="fas fa-briefcase"></i>
+            </div>
+            <div class="stat-value">@ViewBag.ActiveJobs</div>
+            <div class="stat-label">Active Jobs</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-value">@ViewBag.TotalApplications</div>
+            <div class="stat-label">Total Applications</div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('jobseekers')">
+            <i class="fas fa-users"></i> Job Seekers
+        </button>
+        <button class="tab" onclick="switchTab('companies')">
+            <i class="fas fa-building"></i> Companies
+        </button>
+        <button class="tab" onclick="switchTab('jobs')">
+            <i class="fas fa-briefcase"></i> Jobs
+        </button>
+    </div>
+
+    <!-- Job Seekers Tab -->
+    <div id="jobseekers-tab" class="tab-content active">
+        @if (ViewBag.JobSeekers.Count > 0)
+        {
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Skills</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var jobSeeker in ViewBag.JobSeekers)
+            {
+            <tr>
+                <td>@jobSeeker.JobSeekerId</td>
+                <td>@jobSeeker.FirstName @jobSeeker.LastName</td>
+                <td>@jobSeeker.User?.Email</td>
+                <td>@(jobSeeker.Phone ?? "N/A")</td>
+                <td>@(jobSeeker.Skills ?? "N/A")</td>
+                <td>
+                                <span class="badge @(jobSeeker.User?.IsActive == true ? "badge-active" : "badge-inactive")">
+                                    @(jobSeeker.User?.IsActive == true ? "Active" : "Inactive")
+                                </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn-sm btn-warning" onclick="toggleJobSeekerStatus(@jobSeeker.JobSeekerId, this)">
+                            <i class="fas fa-toggle-on"></i> Toggle
+                        </button>
+                        <form asp-action="DeleteJobSeeker" method="post" style="display: inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@jobSeeker.JobSeekerId" />
+                            <button type="button" class="btn-sm btn-danger" onclick="confirmDelete(this.form, 'job seeker', '@jobSeeker.FirstName @jobSeeker.LastName')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            }
+            </tbody>
+        </table>
+        }
+        else
+        {
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <p>No job seekers found</p>
+        </div>
+        }
+    </div>
+
+    <!-- Companies Tab -->
+    <div id="companies-tab" class="tab-content">
+        @if (ViewBag.Companies.Count > 0)
+        {
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Company Name</th>
+                <th>Email</th>
+                <th>Industry</th>
+                <th>Jobs</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var company in ViewBag.Companies)
+            {
+            <tr>
+                <td>@company.CompanyId</td>
+                <td>@company.CompanyName</td>
+                <td>@company.Email</td>
+                <td>@(company.Industry ?? "N/A")</td>
+                <td>@company.Jobs.Count</td>
+                <td>
+                                <span class="badge @(company.User?.IsActive == true ? "badge-active" : "badge-inactive")">
+                                    @(company.User?.IsActive == true ? "Active" : "Inactive")
+                                </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn-sm btn-warning" onclick="toggleCompanyStatus(@company.CompanyId, this)">
+                            <i class="fas fa-toggle-on"></i> Toggle
+                        </button>
+                        <form asp-action="DeleteCompany" method="post" style="display: inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@company.CompanyId" />
+                            <button type="button" class="btn-sm btn-danger" onclick="confirmDelete(this.form, 'company', '@company.CompanyName')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            }
+            </tbody>
+        </table>
+        }
+        else
+        {
+        <div class="empty-state">
+            <i class="fas fa-building"></i>
+            <p>No companies found</p>
+        </div>
+        }
+    </div>
+
+    <!-- Jobs Tab -->
+    <div id="jobs-tab" class="tab-content">
+        @if (ViewBag.Jobs.Count > 0)
+        {
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Type</th>
+                <th>Applications</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var job in ViewBag.Jobs)
+            {
+            <tr>
+                <td>@job.JobId</td>
+                <td>@job.Title</td>
+                <td>@job.Company?.CompanyName</td>
+                <td>@job.Location</td>
+                <td>@job.JobType</td>
+                <td>@job.JobApplications.Count</td>
+                <td>
+                                <span class="badge @(job.Status == "Active" ? "badge-active" : "badge-inactive")">
+                                    @job.Status
+                                </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn-sm btn-warning" onclick="toggleJobStatus(@job.JobId, this)">
+                            <i class="fas fa-toggle-on"></i> Toggle
+                        </button>
+                        <form asp-action="DeleteJob" method="post" style="display: inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@job.JobId" />
+                            <button type="button" class="btn-sm btn-danger" onclick="confirmDelete(this.form, 'job', '@job.Title')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            }
+            </tbody>
+        </table>
+        }
+        else
+        {
+        <div class="empty-state">
+            <i class="fas fa-briefcase"></i>
+            <p>No jobs found</p>
+        </div>
+        }
+    </div>
+</div>
+
+<script>
+    // Tab Switching
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(button => button.classList.remove('active'));
+        document.getElementById(tabName + '-tab').classList.add('active');
+        event.target.closest('.tab').classList.add('active');
+    }
+
+    // Delete Handler
+    async function confirmDelete(form, type, name) {
+        const formData = new FormData(form);
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                form.closest('tr').remove();
+            } else {
+                alert('Failed to delete. Please try again.');
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again.');
+        }
+    }
+
+    // Toggle Status Handlers
+    async function toggleJobSeekerStatus(id, button) {
+        const btn = button;
+        const row = btn.closest('tr');
+        const badge = row.querySelector('.badge');
+
+        btn.disabled = true;
+        btn.classList.add('loading');
+
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+        try {
+            const response = await fetch('/Admin/ToggleJobSeekerStatus', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                if (result.status === 'Active') {
+                    badge.className = 'badge badge-active';
+                    badge.textContent = 'Active';
+                } else {
+                    badge.className = 'badge badge-inactive';
+                    badge.textContent = result.status;
+                }
+            } else {
+                alert(result.message || 'Failed to toggle status');
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again.');
+        } finally {
+            btn.disabled = false;
+            btn.classList.remove('loading');
+        }
+    }
+
+    async function toggleCompanyStatus(id, button) {
+        const btn = button;
+        const row = btn.closest('tr');
+        const badge = row.querySelector('.badge');
+
+        btn.disabled = true;
+        btn.classList.add('loading');
+
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+        try {
+            const response = await fetch('/Admin/ToggleCompanyStatus', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                if (result.status === 'Active') {
+                    badge.className = 'badge badge-active';
+                    badge.textContent = 'Active';
+                } else {
+                    badge.className = 'badge badge-inactive';
+                    badge.textContent = result.status;
+                }
+            } else {
+                alert(result.message || 'Failed to toggle status');
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again.');
+        } finally {
+            btn.disabled = false;
+            btn.classList.remove('loading');
+        }
+    }
+
+    async function toggleJobStatus(id, button) {
+        const btn = button;
+        const row = btn.closest('tr');
+        const badge = row.querySelector('.badge');
+
+        btn.disabled = true;
+        btn.classList.add('loading');
+
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+        try {
+            const response = await fetch('/Admin/ToggleJobStatus', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                if (result.status === 'Active') {
+                    badge.className = 'badge badge-active';
+                    badge.textContent = 'Active';
+                } else {
+                    badge.className = 'badge badge-inactive';
+                    badge.textContent = result.status;
+                }
+            } else {
+                alert(result.message || 'Failed to toggle status');
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again.');
+        } finally {
+            btn.disabled = false;
+            btn.classList.remove('loading');
+        }
+    }
+</script>

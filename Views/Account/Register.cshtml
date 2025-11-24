@@ -1,0 +1,452 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<style>
+    .auth-page {
+        min-height: calc(100vh - 145px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: linear-gradient(135deg, #0f1924 0%, #1a2332 50%, #0f1924 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-page::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+        animation: pulse 4s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .auth-container {
+        max-width: 450px;
+        width: 100%;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #1a2332 0%, #2d3748 100%);
+        border-radius: 1rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(59, 130, 246, 0.1);
+        position: relative;
+        z-index: 1;
+        backdrop-filter: blur(10px);
+    }
+
+    .auth-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%);
+        border-radius: 1rem 1rem 0 0;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .auth-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .auth-icon i {
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .auth-container h2 {
+        color: #e1e8ed;
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+    }
+
+    .auth-subtitle {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .form-group {
+        margin-bottom: 0.75rem;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.4rem;
+        color: #cbd5e0;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 0.875rem;
+        top: 50%;
+        transform: translatey(-50%);
+        color: #64748b;
+        font-size: 0.875rem;
+        transition: color 0.3s ease;
+        pointer-events: none;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 0.875rem;
+        top: 50%;
+        transform: translatey(-50%);
+        color: #64748b;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: color 0.3s ease;
+        z-index: 10;
+    }
+
+    .password-toggle:hover {
+        color: #3b82f6;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 0.7rem 2.5rem 0.7rem 2.25rem;
+        border-radius: 0.5rem;
+        border: 1.5px solid rgba(59, 130, 246, 0.2);
+        background: rgba(15, 25, 36, 0.8);
+        color: white;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group select {
+        padding-right: 2.25rem;
+        cursor: pointer;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(15, 25, 36, 1);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-group input:focus ~ .input-icon,
+    .form-group select:focus ~ .input-icon {
+        color: #3b82f6;
+    }
+
+    .form-group input::placeholder {
+        color: #64748b;
+        font-size: 0.8rem;
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 0.75rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-register:hover:not(:disabled) {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        transform: translatey(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-register:active {
+        transform: translatey(0);
+    }
+
+    .btn-register:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 1rem 0;
+        color: #64748b;
+        font-size: 0.75rem;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.2) 50%, transparent 100%);
+    }
+
+    .divider span {
+        padding: 0 0.75rem;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(59, 130, 246, 0.1);
+    }
+
+    .auth-footer p {
+        color: #94a3b8;
+        margin-bottom: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .auth-footer a {
+        color: #60a5fa;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+    .auth-footer a:hover {
+        color: #3b82f6;
+        text-decoration: underline;
+    }
+
+    .alert {
+        padding: 0.6rem 0.875rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.1) 100%);
+        color: #fca5a5;
+        border-left: 3px solid #ef4444;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%);
+        color: #6ee7b7;
+        border-left: 3px solid #10b981;
+    }
+
+    .alert i {
+        font-size: 0.875rem;
+    }
+
+    @@media (max-width: 600px) {
+        .auth-container {
+            padding: 1.25rem;
+        }
+
+        .auth-container h2 {
+            font-size: 1.35rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2>Create Account</h2>
+            <p class="auth-subtitle">Join us today</p>
+        </div>
+
+        <div id="messagecontainer"></div>
+
+        <form id="registerform" method="post" asp-action="Register">
+            @Html.AntiForgeryToken()
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" name="username" placeholder="Enter your username" required minlength="3"/>
+                        <i class="fas fa-user input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" name="email" placeholder="Enter your email address" required/>
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" name="password" placeholder="Enter password" required minlength="6"/>
+                        <i class="fas fa-lock input-icon"></i>
+                        <i class="fas fa-eye password-toggle" id="togglepassword"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmpassword">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmpassword" name="confirmpassword" placeholder="Confirm password" required minlength="6"/>
+                        <i class="fas fa-lock input-icon"></i>
+                        <i class="fas fa-eye password-toggle" id="toggleconfirmpassword"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="usertype">Account Type</label>
+                <div class="input-wrapper">
+                    <select id="usertype" name="usertype" required>
+                        <option value="">Select account type</option>
+                        <option value="JobSeeker">Job Seeker</option>
+                        <option value="Company">Company</option>
+                    </select>
+                    <i class="fas fa-briefcase input-icon"></i>
+                </div>
+            </div>
+
+            <button type="submit" id="submitbtn" class="btn-register">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <div class="auth-footer">
+            <p>Already have an account?</p>
+            <a href="/account/login">
+                <i class="fas fa-sign-in-alt"></i> Login Here
+            </a>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+    const togglePassword = document.getElementById('togglepassword');
+    const passwordInput = document.getElementById('password');
+    const toggleConfirmPassword = document.getElementById('toggleconfirmpassword');
+    const confirmPasswordInput = document.getElementById('confirmpassword');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+
+    if (toggleConfirmPassword && confirmPasswordInput) {
+        toggleConfirmPassword.addEventListener('click', function() {
+            const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirmPasswordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+
+    document.getElementById('registerform').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const submitBtn = document.getElementById('submitbtn');
+        const messageContainer = document.getElementById('messagecontainer');
+        const form = this;
+
+        messageContainer.innerHTML = '';
+
+        if (passwordInput.value !== confirmPasswordInput.value) {
+            messageContainer.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i><span>Passwords do not match.</span></div>';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch('/Account/RegisterApi', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                messageContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i><span>Registration successful! Redirecting...</span></div>';
+                form.reset();
+                setTimeout(() => {
+                    window.location.href = result.redirectUrl;
+                }, 1500);
+            } else {
+                messageContainer.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i><span>' + result.message + '</span></div>';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+            }
+
+        } catch (error) {
+            messageContainer.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i><span>An error occurred. Please try again.</span></div>';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+        }
+    });
+</script>
+}

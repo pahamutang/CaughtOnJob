@@ -1,0 +1,813 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject CaughtOnJob.Data.ApplicationDbContext context
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] - CaughtOnJob</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0f1924;
+            color: #e1e8ed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #1a2332 0%, #0f1924 100%);
+            padding: 0 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            width: 100%;
+            height: 75px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        main {
+            margin-top: 75px;
+            flex: 1;
+            width: 100%;
+            position: relative;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .navbar-brand:hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .navbar-brand i {
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+            z-index: 1;
+        }
+
+        .navbar-brand span {
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            z-index: 1;
+        }
+
+        .navbar-brand:hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .navbar-brand i {
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+            z-index: 1;
+        }
+
+        .navbar-brand span {
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            z-index: 1;
+        }
+
+
+        .navbar-brand:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .navbar-brand i {
+            font-size: 1.25rem;
+        }
+
+        .navbar-nav {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .navbar-nav li a {
+            color: #cbd5e0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+        .navbar-nav li a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-nav li a:hover {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .navbar-nav li a:hover::before {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 30px;
+            background: linear-gradient(180deg, transparent 0%, rgba(59, 130, 246, 0.3) 50%, transparent 100%);
+            margin: 0 0.5rem;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1.25rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border-radius: 2rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .user-role-badge {
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .role-company {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(16, 185, 129, 0.15) 100%);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .role-jobseeker {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0.15) 100%);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.3) 0%, rgba(251, 146, 60, 0.15) 100%);
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.4);
+        }
+
+        .btn {
+            padding: 0.625rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-outline {
+            border: 1.5px solid rgba(59, 130, 246, 0.5);
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .btn-outline:hover {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            color: #d1fae5;
+            border-left-color: #34d399;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+            color: #fecaca;
+            border-left-color: #f87171;
+        }
+
+        .site-footer {
+            background: linear-gradient(135deg, #0b1220 0%, #0f1924 100%);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 2.5rem 0;
+            margin-top: auto;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .site-footer a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .site-footer a:hover {
+            color: #60a5fa;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: transparent;
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            color: #60a5fa;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+
+        @@media (max-width: 1200px) {
+            .navbar {
+                padding: 0 2rem;
+            }
+
+            .navbar-nav {
+                gap: 0.25rem;
+            }
+
+            .navbar-nav li a {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.9rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                padding: 0 1rem;
+                height: auto;
+                min-height: 70px;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: linear-gradient(135deg, #1a2332 0%, #0f1924 100%);
+                flex-direction: column;
+                gap: 0;
+                padding: 1rem;
+                border-top: 1px solid rgba(59, 130, 246, 0.2);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .navbar-nav li {
+                width: 100%;
+            }
+
+            .navbar-nav li a {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .nav-divider {
+                width: 100%;
+                height: 1px;
+                margin: 0.5rem 0;
+            }
+
+            .user-section {
+                width: 100%;
+                justify-content: center;
+                margin: 0.5rem 0;
+            }
+
+            main {
+                margin-top: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/">
+        <span>CaughtOnJob</span>
+    </a>
+
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <ul class="navbar-nav" id="navbarNav">
+        @if (User.Identity?.IsAuthenticated ?? false)
+        {
+            @if (User.IsInRole("Company"))
+            {
+                <li><a href="/Dashboard/CompanyDashboard">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a></li>
+                <li><a href="/Company/MyJobs">
+                        <i class="fas fa-briefcase"></i> My Jobs
+                    </a></li>
+                <li><a href="/Company/PostJob">
+                        <i class="fas fa-plus-circle"></i> Post Job
+                    </a></li>
+                <li class="nav-divider"></li>
+                <li>
+                    <div class="user-section">
+                        <span class="user-role-badge role-company">Company</span>
+                        <span style="color: #cbd5e0; font-size: 0.9rem;">@User.Identity.Name</span>
+                    </div>
+                </li>
+                <li><a href="/Account/Logout" class="btn btn-outline">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a></li>
+            }
+            else if (User.IsInRole("JobSeeker"))
+            {
+                <li><a href="/Dashboard/JobSeekerDashboard">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a></li>
+                <li><a href="/Jobs">
+                        <i class="fas fa-search"></i> Browse Jobs
+                    </a></li>
+                <li><a href="/Jobs/MyApplications">
+                        <i class="fas fa-file-alt"></i> Applications
+                    </a></li>
+                <li class="nav-divider"></li>
+                <li>
+                    <div class="user-section">
+                        @{
+                            var jobSeeker = await context.JobSeekers.FirstOrDefaultAsync(js => js.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier));
+                        }
+                        @if (jobSeeker?.ProfilePicture != null)
+                        {
+                            <img src="@jobSeeker.ProfilePicture" alt="Profile" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #60a5fa;" />
+                        }
+                        else
+                        {
+                            <span class="user-role-badge role-jobseeker">Job Seeker</span>
+                        }
+                        <span style="color: #cbd5e0; font-size: 0.9rem;">@User.Identity.Name</span>
+                    </div>
+                </li>
+                <li><a href="/Account/Logout" class="btn btn-outline">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a></li>
+            }
+            else if (User.IsInRole("Admin"))
+            {
+                <li><a href="/Admin/Dashboard">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a></li>
+                <li><a href="/Jobs">
+                        <i class="fas fa-briefcase"></i> All Jobs
+                    </a></li>
+                <li class="nav-divider"></li>
+                <li>
+                    <div class="user-section">
+                        <span class="user-role-badge role-admin">Admin</span>
+                        <span style="color: #cbd5e0; font-size: 0.9rem;">@User.Identity.Name</span>
+                    </div>
+                </li>
+                <li><a href="/Account/Logout" class="btn btn-outline">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a></li>
+            }
+            else
+            {
+                <li><a href="/Jobs"><i class="fas fa-briefcase"></i> Jobs</a></li>
+                <li><a href="/Account/Logout" class="btn btn-outline">Logout (@User.Identity.Name)</a></li>
+            }
+        }
+        else
+        {
+            <li><a href="/Jobs"><i class="fas fa-briefcase"></i> Browse Jobs</a></li>
+            <li><a href="/Account/Login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+            <li><a href="/Account/Register" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Register
+                </a></li>
+        }
+    </ul>
+</nav>
+
+<main>
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div style="text-align: center; color: rgba(255, 255, 255, 0.6); font-size: 0.9rem;">
+            &copy; @DateTime.Now.Year CaughtOnJob &mdash; All rights reserved.
+        </div>
+    </div>
+</footer>
+
+<!-- Reusable Modal -->
+<div id="globalModal" class="modal-overlay" style="display: none;">
+    <div class="modal-container">
+        <div class="modal-header">
+            <div class="modal-icon" id="modalIcon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <h3 id="modalTitle" class="modal-title">Confirmation</h3>
+        </div>
+        <div class="modal-body">
+            <p id="modalMessage">Are you sure you want to proceed?</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button type="button" class="modal-btn modal-btn-ok" id="modalOkBtn" onclick="confirmModal()">
+                <i class="fas fa-check"></i> OK
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        min-height: 100vh;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.2s ease;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-container {
+        background: linear-gradient(135deg, #1a2332 0%, #0f1924 100%);
+        border-radius: 1rem;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .modal-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .modal-icon.success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+        color: #34d399;
+        border: 2px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .modal-icon.error {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+        color: #f87171;
+        border: 2px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .modal-icon.warning {
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.2) 0%, rgba(251, 146, 60, 0.1) 100%);
+        color: #fb923c;
+        border: 2px solid rgba(251, 146, 60, 0.4);
+    }
+
+    .modal-icon.info {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 100%);
+        color: #60a5fa;
+        border: 2px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .modal-title {
+        color: #e1e8ed;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        color: #cbd5e0;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .modal-body p {
+        margin: 0;
+    }
+
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid rgba(59, 130, 246, 0.2);
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+    }
+
+    .modal-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .modal-btn-cancel {
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .modal-btn-ok {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .modal-btn-ok:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .modal-btn-ok.success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .modal-btn-ok.success:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .modal-btn-ok.error {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-btn-ok.error:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .modal-btn-ok.warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .modal-btn-ok.warning:hover {
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+    }
+</style>
+
+<script>
+    let modalCallback = null;
+
+    function showModal(options) {
+        const modal = document.getElementById('globalModal');
+        const icon = document.getElementById('modalIcon');
+        const title = document.getElementById('modalTitle');
+        const message = document.getElementById('modalMessage');
+        const okBtn = document.getElementById('modalOkBtn');
+
+        // Set defaults
+        const type = options.type || 'info';
+        const showCancel = options.showCancel !== false;
+
+        // Set title and message
+        title.textContent = options.title || 'Confirmation';
+        message.textContent = options.message || 'Are you sure you want to proceed?';
+
+        // Set icon based on type
+        icon.className = 'modal-icon ' + type;
+        const icons = {
+            success: 'fa-check-circle',
+            error: 'fa-exclamation-circle',
+            warning: 'fa-exclamation-triangle',
+            info: 'fa-info-circle'
+        };
+        icon.innerHTML = `<i class="fas ${icons[type]}"></i>`;
+
+        // Style OK button based on type
+        okBtn.className = 'modal-btn modal-btn-ok ' + type;
+        okBtn.innerHTML = `<i class="fas ${type === 'error' ? 'fa-times' : 'fa-check'}"></i> ${options.okText || 'OK'}`;
+
+        // Show/hide cancel button
+        const cancelBtn = document.querySelector('.modal-btn-cancel');
+        cancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
+        if (options.cancelText) {
+            cancelBtn.innerHTML = `<i class="fas fa-times"></i> ${options.cancelText}`;
+        }
+
+        // Store callback
+        modalCallback = options.onConfirm || null;
+
+        // Show modal
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('globalModal');
+        modal.style.display = 'none';
+        modalCallback = null;
+    }
+
+    function confirmModal() {
+        if (modalCallback && typeof modalCallback === 'function') {
+            modalCallback();
+        }
+        closeModal();
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+    // Close modal when clicking outside
+    document.getElementById('globalModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    function toggleMobileMenu() {
+        const nav = document.getElementById('navbarNav');
+        nav.classList.toggle('active');
+    }
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function (event) {
+        const nav = document.getElementById('navbarNav');
+        const toggle = document.querySelector('.mobile-menu-toggle');
+
+        if (!nav.contains(event.target) && !toggle.contains(event.target)) {
+            nav.classList.remove('active');
+        }
+    });
+
+    // Auto-show TempData messages as modals
+    document.addEventListener('DOMContentLoaded', function() {
+        @if (TempData["Success"] != null)
+        {
+            <text>
+            showModal({
+                type: 'success',
+                title: 'Success',
+                message: '@TempData["Success"]',
+                showCancel: false
+            });
+            </text>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <text>
+            showModal({
+                type: 'error',
+                title: 'Error',
+                message: '@TempData["Error"]',
+                showCancel: false
+            });
+            </text>
+        }
+    });
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

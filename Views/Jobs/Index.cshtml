@@ -1,0 +1,148 @@
+﻿<!-- ============================================ -->
+<!-- COPY THIS INTO: Views/Jobs/Index.cshtml -->
+<!-- ============================================ -->
+@model IEnumerable<CaughtOnJob.Models.Job>
+@{
+    ViewData["Title"] = "Browse Jobs";
+}
+
+<style>
+    .jobs-header {
+        background: #1a2332;
+        padding: 2rem;
+        text-align: center;
+    }
+
+        .jobs-header h1 {
+            color: #3b82f6;
+            margin-bottom: 1rem;
+        }
+
+    .search-bar {
+        max-width: 600px;
+        margin: 0 auto;
+        display: flex;
+        gap: 1rem;
+    }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #2d3748;
+            background: #0f1924;
+            color: white;
+        }
+
+    .job-list {
+        display: grid;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .job-card {
+        background: #1a2332;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid #2d3748;
+        transition: transform 0.3s;
+    }
+
+        .job-card:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6;
+        }
+
+    .job-title {
+        color: #3b82f6;
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .job-company {
+        color: #94a3b8;
+        margin-bottom: 1rem;
+    }
+
+    .job-details {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .job-tag {
+        background: #0f1924;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        color: #cbd5e0;
+    }
+
+    .job-description {
+        color: #cbd5e0;
+        margin-bottom: 1rem;
+    }
+
+    .job-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .job-salary {
+        color: #10b981;
+        font-weight: bold;
+    }
+
+    .btn-primary {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+</style>
+
+<div class="jobs-header">
+    <h1>Browse Available Jobs</h1>
+    <form method="get" class="search-bar">
+        <input type="text" name="search" placeholder="Search jobs..." value="@ViewBag.Search" />
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+</div>
+
+<div class="container">
+    <div class="job-list">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var job in Model)
+            {
+                <div class="job-card">
+                    <h3 class="job-title">@job.Title</h3>
+                    <p class="job-company">@ViewData[$"Company_{job.JobId}"]</p>
+                    <div class="job-details">
+                        <span class="job-tag">📍 @job.Location</span>
+                        <span class="job-tag">💼 @(job.JobType ?? "Full-time")</span>
+                        <span class="job-tag">📁 @(job.Category ?? "General")</span>
+                    </div>
+                    <p class="job-description">
+                        @(job.Description.Length > 150 ? job.Description.Substring(0, 150) + "..." : job.Description)
+                    </p>
+                    <div class="job-footer">
+                        <span class="job-salary">@(job.SalaryRange ?? "Competitive")</span>
+                        <a href="/Jobs/Details/@job.JobId" class="btn-primary">View Details</a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p style="text-align: center; color: #94a3b8; padding: 2rem;">
+                No jobs found. Try adjusting your search.
+            </p>
+        }
+    </div>
+</div>

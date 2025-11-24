@@ -1,0 +1,727 @@
+@model CaughtOnJob.Models.JobApplication
+
+@{
+ViewData["Title"] = "Application Details";
+}
+
+<style>
+    .application-details-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .back-link {
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .back-link:hover {
+        color: white;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    .card {
+        background: #1a2332;
+        border-radius: 0.75rem;
+        border: 1px solid #2d3748;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #2d3748;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-header h2 {
+        color: #3b82f6;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    .applicant-info {
+        display: flex;
+        align-items: start;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .applicant-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .applicant-details h3 {
+        color: white;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .applicant-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    .applicant-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-grid {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .info-item {
+        border-bottom: 1px solid #2d3748;
+        padding-bottom: 1rem;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .info-label {
+        color: #94a3b8;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .info-value {
+        color: #e1e8ed;
+        font-size: 1rem;
+    }
+
+    .info-value.large {
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.1);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .status-reviewed {
+        background: rgba(59, 130, 246, 0.1);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .status-accepted {
+        background: rgba(16, 185, 129, 0.1);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-declined {
+        background: rgba(239, 68, 68, 0.1);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .cover-letter {
+        background: #0f1924;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid #2d3748;
+        color: #cbd5e0;
+        line-height: 1.8;
+        white-space: pre-wrap;
+    }
+
+    .actions-card {
+        position: sticky;
+        top: 2rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-align: center;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-secondary {
+        background: #2d3748;
+        color: #cbd5e0;
+        border: 1px solid #475569;
+    }
+
+    .btn-secondary:hover {
+        background: #374151;
+        color: #e1e8ed;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .action-divider {
+        height: 1px;
+        background: #2d3748;
+        margin: 1rem 0;
+    }
+
+    .notes-section {
+        margin-top: 1.5rem;
+    }
+
+    .notes-textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 0.75rem;
+        background: #0f1924;
+        border: 1px solid #2d3748;
+        border-radius: 0.5rem;
+        color: #e1e8ed;
+        resize: vertical;
+    }
+
+    .notes-textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+    }
+
+    .timeline {
+        margin-top: 1rem;
+    }
+
+    .timeline-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-left: 2px solid #2d3748;
+        padding-left: 1.5rem;
+        position: relative;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -6px;
+        top: 1.5rem;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #3b82f6;
+    }
+
+    .timeline-item:last-child {
+        border-left-color: transparent;
+    }
+
+    .timeline-date {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        min-width: 120px;
+    }
+
+    .timeline-content {
+        flex: 1;
+        color: #cbd5e0;
+    }
+
+    /* Modal Styles */
+    .modal {
+        z-index: 1055;
+        background: transparent !important;
+    }
+
+    .modal-backdrop {
+        z-index: 1050;
+        background-color: rgba(0, 0, 0, 0.35) !important; /* semi-transparent */
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+    .blur-active .application-details-container {
+        filter: blur(8px);
+    }
+
+    .modal-backdrop.show {
+        opacity: 0.6 !important;
+    }
+
+    .modal.fade {
+        backdrop-filter: none;
+    }
+
+    .modal-dialog {
+        z-index: 1056;
+    }
+
+    .modal-dialog-centered {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0 auto;
+    }
+
+    .modal-content {
+        background: #1a2332 !important;
+        border: 1px solid #2d3748 !important;
+        border-radius: 0.75rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @@keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9) translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    .modal-header {
+        border-bottom: 1px solid #2d3748 !important;
+        padding: 1.5rem;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        color: #cbd5e0;
+    }
+
+    .modal-footer {
+        border-top: 1px solid #2d3748 !important;
+        padding: 1rem 1.5rem;
+    }
+
+    .btn-close-white {
+        filter: brightness(0) invert(1);
+        opacity: 0.7;
+    }
+
+    .btn-close-white:hover {
+        opacity: 1;
+    }
+
+    /* Toast Notification */
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #1a2332;
+        border: 1px solid #2d3748;
+        padding: 1rem 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: all 0.3s ease;
+        z-index: 9999;
+        max-width: 400px;
+    }
+
+    .toast-notification.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .toast-success {
+        border-left: 4px solid #10b981;
+        color: #34d399;
+    }
+
+    .toast-error {
+        border-left: 4px solid #ef4444;
+        color: #f87171;
+    }
+
+    .toast-notification i {
+        font-size: 1.25rem;
+    }
+
+    .toast-notification span {
+        color: #e1e8ed;
+        font-size: 0.95rem;
+    }
+
+    @@media (max-width: 1024px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .actions-card {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .application-details-container {
+            padding: 1rem;
+        }
+
+        .applicant-info {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .applicant-avatar {
+            margin: 0 auto;
+        }
+
+        .applicant-meta {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="application-details-container">
+    <div class="page-header">
+        <a href="@Url.Action("CompanyDashboard", "Dashboard")" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <h1><i class="fas fa-file-alt"></i> Application Details</h1>
+        <p>Review and manage this application</p>
+    </div>
+
+    <div class="content-grid">
+        <!-- Main Content -->
+        <div>
+            <!-- Applicant Information -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Applicant Information</h2>
+                    <span class="status-badge status-@Model.Status.ToLower()">@Model.Status</span>
+                </div>
+                <div class="card-body">
+                    <div class="applicant-info">
+                        <div class="applicant-avatar">
+                            @Model.JobSeeker!.FirstName.Substring(0, 1)@Model.JobSeeker.LastName.Substring(0, 1)
+                        </div>
+                        <div class="applicant-details">
+                            <h3>@Model.JobSeeker.FirstName @Model.JobSeeker.LastName</h3>
+                            <div class="applicant-meta">
+                                <span>
+                                    <i class="fas fa-envelope"></i>
+                                    @Model.JobSeeker.User!.Email
+                                </span>
+                                <span>
+                                    <i class="fas fa-phone"></i>
+                                    @(Model.JobSeeker.Phone ?? "Not provided")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Applied For</span>
+                            <span class="info-value large">@Model.Job!.Title</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Applied Date</span>
+                            <span class="info-value">@Model.AppliedDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.JobSeeker.Skills))
+                        {
+                        <div class="info-item">
+                            <span class="info-label">Skills</span>
+                            <span class="info-value">@Model.JobSeeker.Skills</span>
+                        </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.JobSeeker.Experience))
+                        {
+                        <div class="info-item">
+                            <span class="info-label">Experience</span>
+                            <span class="info-value">@Model.JobSeeker.Experience</span>
+                        </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.JobSeeker.Education))
+                        {
+                        <div class="info-item">
+                            <span class="info-label">Education</span>
+                            <span class="info-value">@Model.JobSeeker.Education</span>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cover Letter -->
+            @if (!string.IsNullOrEmpty(Model.CoverLetter))
+            {
+            <div class="card" style="margin-top: 2rem;">
+                <div class="card-header">
+                    <h2>Cover Letter</h2>
+                </div>
+                <div class="card-body">
+                    <div class="cover-letter">@Model.CoverLetter</div>
+                </div>
+            </div>
+            }
+
+            <!-- Application Timeline -->
+            <div class="card" style="margin-top: 2rem;">
+                <div class="card-header">
+                    <h2>Application Timeline</h2>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-date">@Model.AppliedDate.ToString("MMM dd, yyyy")</div>
+                            <div class="timeline-content">
+                                <strong>Application Submitted</strong><br/>
+                                <small style="color: #94a3b8;">Initial application received</small>
+                            </div>
+                        </div>
+                        @if (Model.Status == "Reviewed" || Model.Status == "Accepted" || Model.Status == "Declined")
+                        {
+                        <div class="timeline-item">
+                            <div class="timeline-date">@DateTime.Now.ToString("MMM dd, yyyy")</div>
+                            <div class="timeline-content">
+                                <strong>Application Reviewed</strong><br/>
+                                <small style="color: #94a3b8;">Status updated to @Model.Status</small>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Sidebar -->
+        <div class="actions-card">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Actions</h2>
+                </div>
+                <div class="card-body">
+                    <div class="action-buttons">
+                        @if (Model.Status == "Pending")
+                        {
+                        <form asp-action="UpdateApplicationStatus" method="post">
+                            <input type="hidden" name="applicationId" value="@Model.ApplicationId"/>
+                            <input type="hidden" name="status" value="Reviewed"/>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> Mark as Reviewed
+                            </button>
+                        </form>
+                        }
+
+                        @if (Model.Status != "Accepted")
+                        {
+                        <form asp-action="UpdateApplicationStatus" method="post">
+                            <input type="hidden" name="applicationId" value="@Model.ApplicationId"/>
+                            <input type="hidden" name="status" value="Accepted"/>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check"></i> Accept Application
+                            </button>
+                        </form>
+                        }
+
+                        @if (Model.Status != "Declined")
+                        {
+                            <form asp-action="UpdateApplicationStatus" method="post">
+                                <input type="hidden" name="applicationId" value="@Model.ApplicationId"/>
+                                <input type="hidden" name="status" value="Declined"/>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-times"></i> Decline Application
+                                </button>
+                            </form>
+                        }
+
+                        <div class="action-divider"></div>
+
+                        @if (!string.IsNullOrEmpty(Model.JobSeeker.Resume))
+                        {
+                        <a href="@Model.JobSeeker.Resume" target="_blank" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Download Resume
+                        </a>
+                        }
+
+                        <button type="button" class="btn btn-secondary" onclick="copyToClipboard('@Model.JobSeeker.User!.Email')">
+                            <i class="fas fa-copy me-2"></i> Copy Email Address
+                        </button>
+
+                        <a href="mailto:@Model.JobSeeker.User!.Email" class="btn btn-secondary">
+                            <i class="fas fa-envelope me-2"></i> Send Email
+                        </a>
+
+                        <button type="button" class="btn btn-secondary" onclick="window.open('https://mail.google.com/mail/?view=cm&fs=1&to=@Model.JobSeeker.User!.Email', '_blank')">
+                            <i class="fab fa-google me-2"></i> Open in Gmail
+                        </button>
+
+                        <a href="@Url.Action("CompanyDashboard", "Dashboard")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Decline Confirmation Modal -->
+    <div class="modal fade position-absolute " id="declineModal" tabindex="-1" aria-labelledby="declineModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="declineModalLabel" style="color: #ef4444;">
+                        <i class="fas fa-exclamation-triangle"></i> Decline Application
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to decline this application from <strong style="color: white;">@Model.JobSeeker!.FirstName @Model.JobSeeker.LastName</strong>?</p>
+                    <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 1rem;">This action will update the application status and notify the applicant.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form asp-action="UpdateApplicationStatus" method="post" style="display: inline;">
+                        <input type="hidden" name="applicationId" value="@Model.ApplicationId"/>
+                        <input type="hidden" name="status" value="Declined"/>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-times"></i> Decline
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (TempData["GmailUrl"] != null)
+    {
+        <script>
+            window.open('@TempData["GmailUrl"]', '_blank');
+        </script>
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                showToast('Email copied to clipboard: ' + text);
+            }).catch(function(err) {
+                console.error('Failed to copy: ', err);
+                showToast('Failed to copy email', 'error');
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+}

@@ -1,0 +1,502 @@
+@model IEnumerable<CaughtOnJob.Models.JobApplication>
+@{
+ViewData["Title"] = $"Applications for {ViewBag.Job?.Title}";
+}
+
+<style>
+    .applications-header {
+        background: rgba(26, 35, 50, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .job-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .job-title-section h1 {
+        color: #e1e8ed;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .job-meta {
+        display: flex;
+        gap: 1.5rem;
+        color: #94a3b8;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+    }
+
+    .job-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .applications-stats {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .stat-card {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #60a5fa;
+    }
+
+    .stat-label {
+        color: #cbd5e0;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .filters-section {
+        background: rgba(26, 35, 50, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        color: #cbd5e0;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.875rem;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: rgba(59, 130, 246, 0.2);
+        border-color: #60a5fa;
+        color: #60a5fa;
+    }
+
+    .applications-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .application-card {
+        background: rgba(26, 35, 50, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s;
+    }
+
+    .application-card:hover {
+        border-color: rgba(59, 130, 246, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .application-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+    }
+
+    .applicant-info {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .applicant-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+    }
+
+    .applicant-details h3 {
+        color: #e1e8ed;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .applicant-contact {
+        display: flex;
+        gap: 1rem;
+        color: #94a3b8;
+        font-size: 0.875rem;
+        flex-wrap: wrap;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: rgba(251, 146, 60, 0.15);
+        color: #fb923c;
+        border: 1px solid rgba(251, 146, 60, 0.3);
+    }
+
+    .status-reviewed {
+        background: rgba(59, 130, 246, 0.15);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .status-accepted {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-rejected {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .application-body {
+        margin-bottom: 1rem;
+    }
+
+    .cover-letter {
+        color: #cbd5e0;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .application-meta {
+        display: flex;
+        gap: 1.5rem;
+        color: #94a3b8;
+        font-size: 0.875rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .application-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+
+    .btn-success {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-success:hover {
+        background: rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: #cbd5e0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .empty-state {
+        background: rgba(26, 35, 50, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 3rem;
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #475569;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        color: #cbd5e0;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+    }
+</style>
+
+<!-- Header with Job Info -->
+<div class="applications-header">
+    <div class="job-info">
+        <div class="job-title-section">
+            <h1>@ViewBag.Job?.Title</h1>
+            <div class="job-meta">
+                <div class="job-meta-item">
+                    <i class="fas fa-building"></i>
+                    <span>@ViewBag.Job?.Company?.CompanyName</span>
+                </div>
+                <div class="job-meta-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>@ViewBag.Job?.Location</span>
+                </div>
+                <div class="job-meta-item">
+                    <i class="fas fa-calendar"></i>
+                    <span>Posted @ViewBag.Job?.PostedDate.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+        </div>
+        <div class="applications-stats">
+            <div class="stat-card">
+                <div class="stat-number">@Model.Count()</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">@Model.Count(a => a.Status == "Pending")</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-section">
+    <span style="color: #cbd5e0; font-weight: 600;">Filter by:</span>
+    <div class="filter-group">
+        <button class="filter-btn active" onclick="filterApplications('all')">All</button>
+        <button class="filter-btn" onclick="filterApplications('Pending')">Pending</button>
+        <button class="filter-btn" onclick="filterApplications('Reviewed')">Reviewed</button>
+        <button class="filter-btn" onclick="filterApplications('Accepted')">Accepted</button>
+        <button class="filter-btn" onclick="filterApplications('Rejected')">Rejected</button>
+    </div>
+</div>
+
+<!-- Applications List -->
+@if (Model.Any())
+{
+<div class="applications-list">
+    @foreach (var application in Model)
+    {
+    <div class="application-card" data-status="@application.Status">
+        <div class="application-header">
+            <div class="applicant-info">
+                <div class="applicant-avatar">
+                    @application.FullName?.Substring(0, 1).ToUpper()
+                </div>
+                <div class="applicant-details">
+                    <h3>@application.FullName</h3>
+                    <div class="applicant-contact">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <a href="mailto:@application.Email" style="color: #94a3b8;">@application.Email</a>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>@application.Phone</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span class="status-badge status-@application.Status.ToLower()">
+                        @application.Status
+                    </span>
+        </div>
+
+        <div class="application-body">
+            <div class="cover-letter">
+                <strong style="color: #e1e8ed;">Cover Letter:</strong><br />
+                @if (application.CoverLetter?.Length > 300)
+                {
+                <span>@application.CoverLetter.Substring(0, 300)...</span>
+                <a href="#" style="color: #60a5fa;" onclick="toggleFullText(event, '@application.ApplicationId')">Read more</a>
+                <span id="full-@application.ApplicationId" style="display: none;">@application.CoverLetter</span>
+                }
+                else
+                {
+                <span>@application.CoverLetter</span>
+                }
+            </div>
+
+            <div class="application-meta">
+                <div class="meta-item">
+                    <i class="fas fa-calendar-plus"></i>
+                    <span>Applied @application.AppliedDate.ToString("MMM dd, yyyy")</span>
+                </div>
+                @if (!string.IsNullOrEmpty(application.ResumePath))
+                {
+                <div class="meta-item">
+                    <i class="fas fa-file-pdf"></i>
+                    <a href="@application.ResumePath" target="_blank" style="color: #60a5fa;">View Resume</a>
+                </div>
+                }
+            </div>
+
+            <div class="application-actions">
+                @if (application.Status == "Pending")
+                {
+                <form asp-action="UpdateApplicationStatus" method="post" style="display: inline;">
+                    <input type="hidden" name="applicationId" value="@application.ApplicationId" />
+                    <input type="hidden" name="status" value="Reviewed" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-eye"></i> Mark as Reviewed
+                    </button>
+                </form>
+                }
+
+                @if (application.Status == "Pending" || application.Status == "Reviewed")
+                {
+                <form asp-action="UpdateApplicationStatus" method="post" style="display: inline;">
+                    <input type="hidden" name="applicationId" value="@application.ApplicationId" />
+                    <input type="hidden" name="status" value="Accepted" />
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check-circle"></i> Accept
+                    </button>
+                </form>
+                <form asp-action="UpdateApplicationStatus" method="post" style="display: inline;">
+                    <input type="hidden" name="applicationId" value="@application.ApplicationId" />
+                    <input type="hidden" name="status" value="Rejected" />
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to reject this application?')">
+                        <i class="fas fa-times-circle"></i> Reject
+                    </button>
+                </form>
+                }
+
+                <a href="mailto:@application.Email" class="btn btn-outline">
+                    <i class="fas fa-envelope"></i> Contact Applicant
+                </a>
+            </div>
+        </div>
+    </div>
+    }
+</div>
+}
+else
+{
+<div class="empty-state">
+    <i class="fas fa-inbox"></i>
+    <h3>No Applications Yet</h3>
+    <p>Applications for this job will appear here once candidates start applying.</p>
+</div>
+}
+
+@section Scripts {
+<script>
+    function filterApplications(status) {
+        const cards = document.querySelectorAll('.application-card');
+        const buttons = document.querySelectorAll('.filter-btn');
+
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        cards.forEach(card => {
+            if (status === 'all' || card.dataset.status === status) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    function toggleFullText(event, id) {
+        event.preventDefault();
+        const fullText = document.getElementById(`full-${id}`);
+        const link = event.target;
+
+        if (fullText.style.display === 'none') {
+            fullText.style.display = 'inline';
+            link.textContent = 'Show less';
+        } else {
+            fullText.style.display = 'none';
+            link.textContent = 'Read more';
+        }
+    }
+</script>
+}

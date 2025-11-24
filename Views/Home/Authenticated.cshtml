@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<style>
+    .auth-hero {
+        background: linear-gradient(135deg,#2563eb 0%,#1e40af 100%);
+        color: white;
+        padding: 3rem 1.5rem;
+        border-radius: .75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .quick-links {
+        display:flex;
+        gap: .75rem;
+        flex-wrap:wrap;
+        margin-top:1rem;
+    }
+
+    .quick-card {
+        background: #fff;
+        color: #111827;
+        padding: .75rem 1rem;
+        border-radius: .5rem;
+        box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+        text-decoration: none;
+        min-width: 160px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:600;
+    }
+
+    .recent-jobs {
+        display:grid;
+        grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+        gap:1rem;
+        margin-top:1rem;
+    }
+
+    .job-tile {
+        background: #fff;
+        color: #111827;
+        padding: 1rem;
+        border-radius: .5rem;
+        box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+    }
+
+    .subtle {
+        color: rgba(17,24,39,0.6);
+        font-size: .95rem;
+    }
+</style>
+
+<div class="auth-hero">
+    <h1>Welcome back, @ViewBag.UserEmail</h1>
+    <p class="subtle">You're signed in as <strong>@ViewBag.UserType</strong>. Use the quick links to continue your job search or manage postings.</p>
+
+    <div class="quick-links">
+        <a class="quick-card" href="/Dashboard">Dashboard</a>
+        <a class="quick-card" href="/Jobs">Browse Jobs</a>
+        <a class="quick-card" href="/Jobs/MyApplications">My Applications</a>
+        @if (ViewBag.UserType == "Company")
+        {
+            <a class="quick-card" href="/Jobs/Post">Post a Job</a>
+        }
+        <a class="quick-card" href="/Account/Profile">Profile</a>
+    </div>
+</div>
+
+<div>
+    <h2 style="margin-bottom:.5rem">Recommended Jobs</h2>
+    <p class="subtle">Latest active jobs — tailored by recent activity</p>
+
+    <div class="recent-jobs">
+        @if (ViewBag.RecentJobs != null && ((System.Collections.IEnumerable)ViewBag.RecentJobs).GetEnumerator().MoveNext())
+        {
+            foreach (var job in ViewBag.RecentJobs)
+            {
+                <div class="job-tile">
+                    <h3 style="margin:0 0 .25rem 0">@job.Title</h3>
+                    <div class="subtle">@job.CompanyId — @job.Location</div>
+                    <p style="margin-top:.5rem; color: rgba(17,24,39,0.75)">@((job.Description ?? "").Length > 120 ? job.Description.Substring(0, 120) + "..." : job.Description)</p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.75rem">
+                        <div class="subtle">Posted @job.PostedDate.ToString("MMM dd, yyyy")</div>
+                        <a class="btn btn-primary" href="/Jobs/Details/@job.JobId">View</a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="job-tile">
+                <p>No jobs found. <a href="/Jobs">Browse all jobs</a>.</p>
+            </div>
+        }
+    </div>
+</div>

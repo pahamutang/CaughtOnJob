@@ -1,0 +1,73 @@
+﻿# =============================
+# Visual Studio / .NET Ignore
+# =============================
+.idea
+/.idea
+idea/
+.idea
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Auto-generated files
+*.cache
+*.ilk
+*.log
+*.obj
+*.pch
+*.pdb
+*.exe
+*.dll
+*.app
+*.manifest
+*.resources
+*.psess
+*.vsp
+*.vspx
+*.sap
+
+## Build results
+bin/
+obj/
+TestResults/
+Build/
+
+## Visual Studio temporary files
+*.tmp
+*.temp
+*.vspscc
+*_i.c
+*_p.c
+*_h.h
+*.ncb
+*.sdf
+*.opensdf
+*.vcxproj.user
+*.csproj.user
+
+## Packages
+*.nupkg
+*.snupkg
+*.nuspec
+packages/
+
+## Visual Studio Code
+.vscode/
+
+## Node / Frontend (if used)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+## ASP.NET specific
+appsettings.*.json
+*.Publish.xml
+wwwroot/lib/
+
+## Logs
+*.log
+logs/
